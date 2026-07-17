@@ -9,32 +9,28 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
-find_package(autoware_auto_perception_msgs REQUIRED message_generation)
 find_package(CUDA REQUIRED)
 find_package(visualization_msgs REQUIRED)
 
 set(CMAKE_C_COMPILER /usr/bin/gcc)
 set(CMAKE_CXX_COMPILER /usr/bin/g++)
-set(CUDA_INSTALL_TARGET_DIR targets/x86_64-linux)
+set(CUDA_INSTALL_TARGET_DIR targets/aarch64-linux)
 set(CUDA_TOOLKIT_ROOT_DIR /usr/local/cuda)
 set(CUDA_INCLUDE_DIRS ${CUDA_TOOLKIT_ROOT_DIR}/${CUDA_INSTALL_TARGET_DIR}/include)
 
-set( SMS 30 32 35 37 50 52 53 60 61 62 70 72 75 87 89)
+# Orin NX is sm_87 only; trimmed from the original multi-arch list (30..89) for build speed.
+set( SMS 87)
 foreach(sm ${SMS})
 	set(GENCODE ${GENCODE} -gencode arch=compute_${sm},code=sm_${sm})
 endforeach()
-set(HIGHEST_SM 89)
+set(HIGHEST_SM 87)
 set(GENCODE ${GENCODE} -gencode arch=compute_${HIGHEST_SM},code=compute_${HIGHEST_SM})
 
 set(CUDA_NVCC_FLAGS ${CUDA_NVCC_FLAGS}
     -ccbin ${CMAKE_CXX_COMPILER}
     -Xcompiler -DWIN_INTERFACE_CUSTOM
-    -Xcompiler -I/usr/aarch64-linux-gnu/include/
-    -Xlinker -lsocket
     -Xlinker -rpath=/usr/lib/aarch64-linux-gnu/
-    -Xlinker -rpath=/usr/aarch64-linux-gnu/lib/
     -Xlinker -L/usr/lib/aarch64-linux-gnu/
-    -Xlinker -L/usr/aarch64-linux-gnu/lib/
 )
 
 # set(TENSORRT_INCLUDE_DIRS /home/e404/TensorRT-8.4.3.1/include/)
@@ -42,8 +38,8 @@ set(CUDA_NVCC_FLAGS ${CUDA_NVCC_FLAGS}
 # set(TENSORRT_INCLUDE_DIRS /usr/include/x86_64-linux-gnu/)
 # set(TENSORRT_LIBRARY_DIRS /usr/lib/x86_64-linux-gnu/)
 
-set(TENSORRT_INCLUDE_DIRS ~/TensorRT-8.4.3.1/include)
-set(TENSORRT_LIBRARY_DIRS ~/TensorRT-8.4.3.1/lib)
+set(TENSORRT_INCLUDE_DIRS /usr/include/aarch64-linux-gnu/)
+set(TENSORRT_LIBRARY_DIRS /usr/lib/aarch64-linux-gnu/)
 
 set(CMAKE_BUILD_TYPE "Release")
 set(CMAKE_CXX_FLAGS_RELEASE "-Wno-deprecated-declarations -O2")
@@ -74,23 +70,23 @@ target_include_directories(pc_process PUBLIC
   )
 
 include_directories(
-  ${CUDA_INCLUDE_DIRS}visualization_msgs
+  ${CUDA_INCLUDE_DIRS}
+  ${TENSORRT_INCLUDE_DIRS}
   include
 )
 # target_compile_features(pc_info PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_compile_features(pc_process PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 
 # ament_target_dependencies(pc_info    rclcpp sensor_msgs autoware_auto_perception_msgs)
-ament_target_dependencies(pc_process 
-  rclcpp 
-  sensor_msgs 
-  autoware_auto_perception_msgs 
-  CUDA 
+ament_target_dependencies(pc_process
+  rclcpp
+  sensor_msgs
+  CUDA
   visualization_msgs
 )
-# ament_target_dependencies(cuda_pp_ros 
-#   sensor_msgs 
-#   CUDA    
+# ament_target_dependencies(cuda_pp_ros
+#   sensor_msgs
+#   CUDA
 # )
 
 target_link_libraries(pc_process

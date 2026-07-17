@@ -2,7 +2,6 @@
 #include <iostream>
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/point_cloud2.hpp>
-#include <autoware_auto_perception_msgs/msg/predicted_objects.hpp>
 
 #include <visualization_msgs/msg/marker_array.hpp>
 
@@ -27,6 +26,9 @@ private:
 public:
   MsgExchangeClass():Node("pc_process")
   {
+    // The test bag publishes "kitti/velo", not "rslidar_points" -- remapped
+    // at launch with `ros2 bag play ... --remap kitti/velo:=rslidar_points`,
+    // so the subscription name itself is left unchanged here.
     sub_ = this->create_subscription<PointCloud2>("rslidar_points", 10, std::bind(&MsgExchangeClass::callback, this, std::placeholders::_1));
     pub_ = this->create_publisher<visualization_msgs::msg::MarkerArray>("objects_marker", 10);
   }

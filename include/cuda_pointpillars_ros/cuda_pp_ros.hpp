@@ -2,7 +2,6 @@
 #define CUDA_PP_ROS_H_
 
 #include <sensor_msgs/msg/point_cloud2.hpp>
-#include <autoware_auto_perception_msgs/msg/predicted_objects.hpp>
 #include <visualization_msgs/msg/marker_array.hpp>
 #include <visualization_msgs/msg/marker.hpp>
 
